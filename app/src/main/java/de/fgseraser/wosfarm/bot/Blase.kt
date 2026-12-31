@@ -66,9 +66,10 @@ object Blase {
             val sk = knopf(d, "▶", false) { startStopp() }
             val ak = knopf(d, "⏺", false) { zu(); aufnahme() }
             val fk = knopf(d, "📸", false) { zu(); foto() }
+            val tk = knopf(d, "💬", false) { zu(); textFenster() }
             val ok = knopf(d, "📱", false) { zu(); appOeffnen() }
             l.addView(hk)
-            for (v in listOf(sk, ak, fk, ok)) { v.visibility = View.GONE; l.addView(v); menue += v }
+            for (v in listOf(sk, tk, ak, fk, ok)) { v.visibility = View.GONE; l.addView(v); menue += v }
             haupt_knopf = hk; start_knopf = sk
 
             val p = WindowManager.LayoutParams(
@@ -102,6 +103,7 @@ object Blase {
 
     fun weg() {
         haupt.post {
+            textFensterZu()
             val d = dienst; val l = leiste
             if (d != null && l != null) try { wm(d).removeView(l) } catch (_: Exception) {}
             leiste = null; menue.clear(); offen = false; dienst = null
@@ -159,9 +161,79 @@ object Blase {
         }, 250)
     }
 
+    // ---------- 💬 gespeicherte Texte über dem Spiel ----------
+    private var textAnsicht: View? = null
+
+    private fun textFensterZu() {
+        val d = dienst; val v = textAnsicht
+        if (d != null && v != null) try { wm(d).removeView(v) } catch (_: Exception) {}
+        textAnsicht = null
+    }
+
+    /** Kleines Fenster mit den gespeicherten Texten: antippen = kopiert. */
+    private fun textFenster() {
+        val d = dienst ?: return
+        if (textAnsicht != null) { textFensterZu(); return }
+        de.fgseraser.wosfarm.Texte.lade(d)
+        val rahmen = LinearLayout(d).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(d, 12f), dp(d, 10f), dp(d, 12f), dp(d, 10f))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(d, 18f).toFloat()
+                setColor(Color.argb(240, 16, 28, 40))
+                setStroke(dp(d, 2f), Color.argb(255, 102, 192, 244))
+            }
+        }
+        val kopf = LinearLayout(d).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        kopf.addView(TextView(d).apply {
+            text = "💬 " + tr("Antippen = kopieren", "Tap = copy")
+            setTextColor(Color.rgb(184, 228, 255)); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        kopf.addView(TextView(d).apply {
+            text = "✕"; setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setPadding(dp(d, 12f), 0, dp(d, 4f), 0)
+            setOnClickListener { textFensterZu() }
+        })
+        rahmen.addView(kopf)
+        val liste = LinearLayout(d).apply { orientation = LinearLayout.VERTICAL }
+        val texte = de.fgseraser.wosfarm.Texte.liste.toList()
+        if (texte.isEmpty()) liste.addView(TextView(d).apply {
+            text = tr("Noch keine Texte – in der App unter 💬 anlegen.", "No texts yet – add them in the app under 💬.")
+            setTextColor(Color.LTGRAY)
+        })
+        for (t in texte) {
+            liste.addView(TextView(d).apply {
+                text = "${t.titel}\n${t.text.lineSequence().firstOrNull()?.take(60) ?: ""}"
+                setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setPadding(dp(d, 10f), dp(d, 8f), dp(d, 10f), dp(d, 8f))
+                background = GradientDrawable().apply { cornerRadius = dp(d, 12f).toFloat(); setColor(Color.argb(255, 29, 46, 61)) }
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(d, 8f) }
+                setOnClickListener {
+                    de.fgseraser.wosfarm.Texte.kopiere(d, t)
+                    toast("📋 " + tr("Kopiert – im Chat lange drücken → Einfügen", "Copied – long-press in the chat → Paste"))
+                    textFensterZu()
+                }
+            })
+        }
+        rahmen.addView(android.widget.ScrollView(d).apply {
+            addView(liste)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, minOf(dp(d, 360f), (d.hoehe * 0.5f).toInt()))
+        })
+        val p = WindowManager.LayoutParams(
+            minOf(dp(d, 340f), (d.breite * 0.9f).toInt()), WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            PixelFormat.TRANSLUCENT
+        ).apply { gravity = Gravity.CENTER }
+        rahmen.setOnTouchListener { _, e -> if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) textFensterZu(); false }
+        wm(d).addView(rahmen, p)
+        textAnsicht = rahmen
+    }
+
     private fun appOeffnen() {
         val d = dienst ?: return
         d.startActivity(Intent(d, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-            .putExtra("tab", 2))
+            .putExtra("tab", 0))
     }
 }

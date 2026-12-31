@@ -43,6 +43,7 @@ import de.fgseraser.wosfarm.ui.Farbe
 import de.fgseraser.wosfarm.ui.RechnerSeite
 import de.fgseraser.wosfarm.ui.StaatSeite
 import de.fgseraser.wosfarm.ui.WissenSeite
+import de.fgseraser.wosfarm.ui.TexteSeite
 import de.fgseraser.wosfarm.ui.WosTheme
 import de.fgseraser.wosfarm.update.Updater
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +58,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Staat.lade(this)
+        Texte.lade(this)
         startTab = intent?.getIntExtra("tab", 0) ?: 0
         setContent { WosTheme { Hauptfenster(startTab) { startTab = it } } }
     }
@@ -76,6 +78,7 @@ private val REITER = listOf(
     Reiter("🏰", "Staat", "State"),
     Reiter("🔥", "Rechner", "Calc"),
     Reiter("📚", "Wissen", "Guides"),
+    Reiter("💬", "Texte", "Texts"),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,7 +105,7 @@ private fun Hauptfenster(tab: Int, setzeTab: (Int) -> Unit) {
             NavigationBar(containerColor = Farbe.Karte) {
                 REITER.forEachIndexed { i, r ->
                     NavigationBarItem(
-                        selected = tab == i, onClick = { setzeTab(i) },
+                        selected = tab == i, onClick = { setzeTab(i) }, alwaysShowLabel = false,
                         icon = { Text(r.symbol, fontSize = 20.sp) },
                         label = { Text(tr(r.de, r.en), fontSize = 11.sp) },
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Farbe.Eis.copy(alpha = 0.25f), selectedTextColor = Farbe.EisHell, unselectedTextColor = Farbe.Grau)
@@ -119,6 +122,7 @@ private fun Hauptfenster(tab: Int, setzeTab: (Int) -> Unit) {
                 3 -> StaatSeite()
                 4 -> RechnerSeite()
                 5 -> WissenSeite()
+                6 -> TexteSeite()
                 else -> EinstellungenSeite()
             }
         }

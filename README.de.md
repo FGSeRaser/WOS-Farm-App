@@ -31,11 +31,12 @@ von **[FGSeRaser](https://github.com/FGSeRaser)**
 | 📋 | **Dailys** | Allianz-Technologie, Geheimdienst, Abenteuer-Kisten, Sammeln – oder jeder Ablauf, den du aufnimmst |
 | ⏺ | **Aufnahme** | Einmal vorspielen. Jeder Tipp wird mit einem kleinen Bild vom Knopf gespeichert. Beim Abspielen sucht der Bot den Knopf – findet er ihn nicht, tippt er an der aufgenommenen Stelle |
 | ❄️ | **Schwebende Blase** | Starten / stoppen, aufnehmen und Screenshots machen, ohne das Spiel zu verlassen |
+| 💬 | **Gespeicherte Texte** | Rekrutierung, Allianz-Regeln, Erinnerungen – in der Blase über dem Spiel 💬 antippen, Text ist für den Chat kopiert |
 | 🖼 | **Bilder-Trainer** | Knöpfe aus einem Screenshot ausschneiden, testen was erkannt wird, sehen welche Bilder noch fehlen |
 | 💻 | **PC-Bot-Import** | Den Ordner `WOS-Farm-Bot` (Skripte, Bilder, Config) als ZIP übernehmen – gleiche Skriptsprache |
 | 🏰 | **Dein Staat** | Staatsnummer und Alter eintragen → Helden-Generation, FC-Stufe, was als Nächstes kommt (mit Datum), 4-Wochen-Event-Rhythmus |
 | 🔥 | **Feuerkristall-Rechner** | Kosten bis FC10 pro Gebäude oder ganze Stufe, Voraussetzungen und „Reicht das?“ |
-| 📚 | **Guides** | Experten-Siegel pro Stufe & Reihenfolge, SvS-Vorbereitungstage, beste Helden pro Generation, Bärenjagd-Aufstellungen, Ausrüstung & Charms |
+| 📚 | **Guides** | Experten-Siegel pro Stufe & Reihenfolge, SvS-Vorbereitungstage, beste Helden pro Generation, Bärenjagd-Aufstellungen, Haustiere, Ausrüstung & Charms |
 | ⬆️ | **Automatische Updates** | Die App schaut bei GitHub nach neuen Versionen und installiert sie selbst |
 | 🌍 | **Deutsch & Englisch** | Jederzeit in den Einstellungen umschaltbar |
 

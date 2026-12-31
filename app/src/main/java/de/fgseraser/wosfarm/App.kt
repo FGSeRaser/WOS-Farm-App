@@ -13,6 +13,7 @@ class App : Application() {
         Ablage.init(this)
         Konfig.lade()
         Vision.init()
+        Texte.lade(this)
     }
 
     companion object {

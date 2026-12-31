@@ -31,11 +31,12 @@ by **[FGSeRaser](https://github.com/FGSeRaser)**
 | 📋 | **Dailies** | Alliance tech, intel, adventure chests, gathering – or any routine you record |
 | ⏺ | **Recorder** | Play a routine once. Every tap is saved with a small picture of the button. On replay the bot looks for the button – if it can't find it, it taps the recorded spot |
 | ❄️ | **Floating bubble** | Start / stop, record and take screenshots without leaving the game |
+| 💬 | **Saved texts** | Recruiting, alliance rules, reminders – tap 💬 in the bubble over the game and the text is copied for the chat |
 | 🖼 | **Picture trainer** | Crop buttons from a screenshot, test what the bot recognizes, see which pictures are still missing |
 | 💻 | **PC bot import** | Import the `WOS-Farm-Bot` folder (scripts, pictures, config) as a ZIP – same script language |
 | 🏰 | **Your state** | Enter state number and age → hero generation, FC level, upcoming unlocks with dates, 4-week event rhythm |
 | 🔥 | **Fire Crystal calculator** | Cost from any level to FC10 per building or the whole stage, requirements and "is it enough?" |
-| 📚 | **Guides** | Expert sigils per level & upgrade order, SvS prep days, best heroes per generation, Bear Hunt formations, gear & charm priority |
+| 📚 | **Guides** | Expert sigils per level & upgrade order, SvS prep days, best heroes per generation, Bear Hunt formations, pets, gear & charm priority |
 | ⬆️ | **Auto updates** | The app checks GitHub releases and installs new versions itself |
 | 🌍 | **English & German** | Switch any time in the settings |
 

@@ -7,7 +7,8 @@ Danach meldet sich die App bei neuen Versionen von selbst.
 - ⏺ Abläufe einmal vorspielen und aufnehmen – mit Bilderkennung
 - 💻 Skripte und Bilder vom PC-Bot importieren
 - 🏰 Staat eintragen → Helden-Generation, FC-Stufen, Event-Wochen
-- 🔥 Feuerkristall-Rechner · 📚 Guides (Experten-Siegel, SvS, Helden, Bärenjagd …)
+- 🔥 Feuerkristall-Rechner · 📚 Guides (Experten-Siegel, SvS, Helden, Bärenjagd, Haustiere …)
+- 💬 Gespeicherte Texte (Rekrutierung & Co.) – in der Blase über dem Spiel mit einem Tipp kopieren
 - 🇩🇪 Deutsch / 🇬🇧 English
 
 ---

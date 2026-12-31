@@ -194,6 +194,45 @@ object Wissen {
             )),
         )),
 
+        Kapitel("🐾", "Haustiere", "Pets", listOf(
+            Block.Text("Haustiere wirken für die ganze Stadt, egal welche Helden du nimmst. Gefüttert wird im Bestiengehege mit Tierfutter (z. B. aus dem Beast-Whisperer-Event).",
+                "Pets buff your whole city, no matter which heroes you use. Feed them in the Beast Cage with pet food (e.g. from the Beast Whisperer event)."),
+            Block.Zwischen("Rangliste (Kampf)", "Tier list (combat)"),
+            Block.Tabelle(listOf("Tier", tr("Haustiere", "Pets")), listOf(
+                listOf("S", "Cave Lion, Snow Ape, Iron Rhino, Saber-tooth Tiger, Frostscale Chameleon"),
+                listOf("A", "Frost Gorilla, Mammoth, Snow Leopard, Titan Roc"),
+                listOf("B", "Cave Hyena, Musk Ox, Arctic Wolf, Giant Tapir, Giant Elk"),
+            )),
+            Block.Zwischen("Wann kommen sie?", "When do they arrive?"),
+            Block.Tabelle(listOf(tr("Tag", "Day"), tr("Haustiere", "Pets")), listOf(
+                listOf("~54", "Cave Hyena, Arctic Wolf, Musk Ox"),
+                listOf("~90", "Titan Roc, Giant Tapir"),
+                listOf("~140", "Giant Elk, Snow Leopard"),
+                listOf("~200", "Cave Lion, Snow Ape"),
+                listOf("~280", "Iron Rhino, Saber-tooth Tiger"),
+                listOf("~370", "Mammoth"),
+            )),
+            Block.Zwischen("Was sie können (Beispiele)", "What they do (examples)"),
+            Block.Punkte(listOf(
+                p("Cave Hyena: kurzer Bau-Buff – vor dem Ofen-Upgrade zünden.", "Cave Hyena: short construction buff – pop it before a Furnace upgrade."),
+                p("Musk Ox: schnelleres Sammeln, Abklingzeit sinkt mit dem Level von 10 auf 6 Stunden.", "Musk Ox: faster gathering, cooldown drops from 10 to 6 hours with levels."),
+                p("Snow Leopard: +30 % Marschtempo und −5 % gegnerische Tödlichkeit – wichtig für F2P, schaltet Cave Lion frei.", "Snow Leopard: +30% march speed and −5% enemy lethality – key for F2P, unlocks Cave Lion."),
+                p("Cave Lion: mehr Truppenangriff.", "Cave Lion: more troop attack."),
+                p("Saber-tooth Tiger: +10 % Tödlichkeit für 2 Stunden.", "Saber-tooth Tiger: +10% lethality for 2 hours."),
+                p("Mammoth: Verteidigungs-Haut für deine Truppen.", "Mammoth: defensive skin for your troops."),
+                p("Rally-Führer: Iron Rhino, Cave Lion, Saber-tooth Tiger.", "Rally leaders: Iron Rhino, Cave Lion, Saber-tooth Tiger."),
+            )),
+            Block.Zwischen("Ausbauen", "Upgrading"),
+            Block.Punkte(listOf(
+                p("Alle 10 Level braucht es Aufstiegs-Items, Tränke ab Level 30, Seren ab Level 50.", "Every 10 levels you need advancement items, potions from level 30, serums from level 50."),
+                p("Früh: Cave Hyena, Musk Ox, Arctic Wolf für Bau und Sammeln.", "Early: Cave Hyena, Musk Ox, Arctic Wolf for building and gathering."),
+                p("Ab Mitte: Futter und Aufstiegs-Material in Kampf-Tiere (Cave Lion, Saber-tooth, Snow Ape, Iron Rhino); Seren und Wild Marks für die Tiere, die du wirklich nutzt.",
+                    "Mid game on: food and advancement materials into combat pets (Cave Lion, Saber-tooth, Snow Ape, Iron Rhino); serums and Wild Marks for the pets you actually field."),
+                p("F2P: Aufstiegs- und Wild Marks aufheben, bis Snow Leopard oder Cave Lion da sind.", "F2P: save advancement and Wild Marks until Snow Leopard or Cave Lion arrive."),
+                p("Kampf-Fähigkeiten laden meist 20 Stunden, Entwicklungs-Fähigkeiten 23 Stunden.", "Combat skills usually recharge in 20 hours, development skills in 23 hours."),
+            )),
+        )),
+
         Kapitel("🔥", "Feuerkristalle kurz erklärt", "Fire Crystals in short", listOf(
             Block.Punkte(listOf(
                 p("Ab Tag ~60 geht es nach Ofen 30 mit FC1 weiter – jede FC-Stufe hat 5 Unterstufen.", "From day ~60, Furnace 30 continues with FC1 – each FC level has 5 sub-levels."),
