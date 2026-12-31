@@ -79,6 +79,10 @@ fun EinstellungenSeite() {
                     prefs(ctx).edit().putBoolean("blase", it).apply()
                     FarmService.instanz?.let { d -> if (it) Blase.zeige(d) else Blase.weg() }
                 }
+                Schalter(tr("Blase nur im Spiel zeigen", "Show bubble only in the game"), Blase.nurImSpiel(ctx)) {
+                    prefs(ctx).edit().putBoolean("blase_nur_spiel", it).apply()
+                    FarmService.instanz?.let { d -> Blase.weg(); Blase.zeige(d) }
+                }
                 Regler(tr("Treffer-Schwelle (kleiner = großzügiger)", "Match threshold (lower = more lenient)"), "treffer_schwelle", 0.6f, 0.98f, 37)
                 Regler(tr("Warten auf ein Bild", "Wait for a picture"), "warten_auf_bild", 2f, 20f, 17, " s", ganz = true)
                 Regler(tr("Aufnahme-Schritte: warten aufs Bild", "Recorded steps: wait for picture"), "klick_warten", 1f, 15f, 13, " s", ganz = true)

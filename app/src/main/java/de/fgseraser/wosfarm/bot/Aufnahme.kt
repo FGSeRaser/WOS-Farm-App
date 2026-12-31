@@ -158,13 +158,18 @@ object Aufnahme {
         }
         bild?.recycle()   // der große Screenshot wird nicht mehr gebraucht
         schritte.value = schritte.value + 1
-        d.gesteAsync(GestureDescription.Builder().addStroke(stroke).build()) {
-            haupt.postDelayed({
-                letzteZeit = SystemClock.uptimeMillis()
-                beruehrbar(true)
-                ansicht?.frei()
-            }, 150)
-        }
+        Bot.log("⏺ ${tr("Schritt", "Step")} ${schritte.value}: ${zeilen.last()}")
+        // Erst warten, bis die Schicht wirklich durchlässig ist – sonst landet der Tipp auf ihr statt im Spiel
+        val geste = GestureDescription.Builder().addStroke(stroke).build()
+        haupt.postDelayed({
+            d.gesteAsync(geste) {
+                haupt.postDelayed({
+                    letzteZeit = SystemClock.uptimeMillis()
+                    beruehrbar(true)
+                    ansicht?.frei()
+                }, 200)
+            }
+        }, 160)
     }
 
     /** Die Schicht über dem Spiel. Oben in der Mitte: kleine Leiste mit ↩ und ⏹. */

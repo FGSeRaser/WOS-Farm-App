@@ -37,6 +37,32 @@ object Blase {
     private var start_knopf: TextView? = null
     private val menue = ArrayList<View>()
     private var offen = false
+    private var imSpiel = false        // Whiteout Survival ist gerade vorne
+    private var manuellZu = false      // mit ✕ versteckt – kommt beim nächsten Spielstart wieder
+    private var versteckt = false      // kurz weg (Aufnahme, Screenshot)
+
+    fun nurImSpiel(ctx: Context) = ctx.getSharedPreferences("einstellungen", Context.MODE_PRIVATE).getBoolean("blase_nur_spiel", true)
+
+    private fun soll(): Boolean {
+        val d = dienst ?: return false
+        return !versteckt && !manuellZu && (imSpiel || !nurImSpiel(d) || Bot.laeuft.value)
+    }
+
+    private fun sichtbarkeit() {
+        val zeigen = soll()
+        leiste?.visibility = if (zeigen) View.VISIBLE else View.GONE
+        if (!zeigen) { zu(); textFensterZu() }
+    }
+
+    /** Vom Dienst: welche App ist vorne? Die Blase zeigt sich nur im Spiel. */
+    fun vordergrundGeaendert(paket: String) {
+        haupt.post {
+            val spiel = paket == de.fgseraser.wosfarm.App.SPIEL_PAKET
+            if (spiel && !imSpiel) manuellZu = false   // neu ins Spiel gewechselt -> Blase wieder da
+            imSpiel = spiel
+            sichtbarkeit()
+        }
+    }
 
     fun an(ctx: Context) = ctx.getSharedPreferences("einstellungen", Context.MODE_PRIVATE).getBoolean("blase", true)
 
@@ -68,8 +94,12 @@ object Blase {
             val fk = knopf(d, "📸", false) { zu(); foto() }
             val tk = knopf(d, "💬", false) { zu(); textFenster() }
             val ok = knopf(d, "📱", false) { zu(); appOeffnen() }
+            val xk = knopf(d, "✕", false) {
+                zu(); manuellZu = true; sichtbarkeit()
+                toast(tr("Blase versteckt – kommt beim nächsten Spielstart wieder", "Bubble hidden – comes back next time you open the game"))
+            }
             l.addView(hk)
-            for (v in listOf(sk, tk, ak, fk, ok)) { v.visibility = View.GONE; l.addView(v); menue += v }
+            for (v in listOf(sk, tk, ak, fk, ok, xk)) { v.visibility = View.GONE; l.addView(v); menue += v }
             haupt_knopf = hk; start_knopf = sk
 
             val p = WindowManager.LayoutParams(
@@ -96,6 +126,7 @@ object Blase {
             wm(d).addView(l, p)
             leiste = l; params = p
             aktualisiere()
+            sichtbarkeit()
         }
     }
 
@@ -110,13 +141,14 @@ object Blase {
         }
     }
 
-    fun verstecke(ja: Boolean) { haupt.post { leiste?.visibility = if (ja) View.GONE else View.VISIBLE } }
+    fun verstecke(ja: Boolean) { haupt.post { versteckt = ja; sichtbarkeit() } }
 
     fun aktualisiere() {
         haupt.post {
             val laeuft = Bot.laeuft.value
             start_knopf?.text = if (laeuft) "⏹" else "▶"
             haupt_knopf?.text = if (laeuft) "⚔️" else "❄️"
+            sichtbarkeit()
         }
     }
 
@@ -191,8 +223,8 @@ object Blase {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         kopf.addView(TextView(d).apply {
-            text = "✕"; setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-            setPadding(dp(d, 12f), 0, dp(d, 4f), 0)
+            text = "✕"; setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+            setPadding(dp(d, 16f), dp(d, 4f), dp(d, 8f), dp(d, 4f))
             setOnClickListener { textFensterZu() }
         })
         rahmen.addView(kopf)

@@ -48,7 +48,13 @@ class FarmService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             val paket = event.packageName?.toString() ?: return
-            if (paket != packageName && !paket.startsWith("com.android.systemui")) vordergrund.value = paket
+            val klasse = event.className?.toString() ?: ""
+            // Tastatur und Benachrichtigungsleiste ändern nichts (Tastatur kommt z. B. beim Chatten im Spiel)
+            if (paket.contains("inputmethod") || paket.contains("keyboard") || paket.startsWith("com.android.systemui")) return
+            // Unsere eigenen Fenster über dem Spiel zählen nicht, nur die App selbst
+            if (paket == packageName && !klasse.contains("MainActivity")) return
+            vordergrund.value = paket
+            Blase.vordergrundGeaendert(paket)
         }
     }
 
