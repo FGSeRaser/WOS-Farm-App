@@ -33,7 +33,7 @@ class Bildschirm(val bitmap: Bitmap) {
 }
 
 /**
- * Findet die kleinen Bilder aus bilder/*.png auf dem Screenshot (wie beim PC-Bot, gleiche Werte).
+ * Findet die kleinen Bilder aus bilder/ (PNG-Dateien) auf dem Screenshot (wie beim PC-Bot, gleiche Werte).
  * Bilder in anderer Größe (z. B. am PC ausgeschnitten) werden einmal kalibriert und die Größe gemerkt.
  * – von FGSeRaser
  */

@@ -18,7 +18,7 @@ enum class Ergebnis { OK, ABBRUCH, STOPP, FEHLER }
 class Gestoppt : Exception("gestoppt")
 
 /**
- * Führt die Text-Skripte aus skripte/*.txt aus – gleiche Sprache wie beim PC-Bot, plus:
+ * Führt die Text-Skripte aus skripte/ (TXT-Dateien) aus – gleiche Sprache wie beim PC-Bot, plus:
  *
  *   klick bild 52.3 61.0 [sek]   Aufnahme-Schritt: Bild suchen und dort tippen; kommt es nicht,
  *                                an der aufgenommenen Stelle (Prozent) tippen. Mit [sek] = gedrückt halten.
