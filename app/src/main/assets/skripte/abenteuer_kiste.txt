@@ -1,0 +1,9 @@
+# Eine Abenteuer-Kiste starten (daily_3_abenteuer ruft das 3x auf).
+# von FGSeRaser – github.com/FGSeRaser
+
+tippe_eins? kiste_gold kiste_lila kiste_blau    # die erste Kiste, die zu sehen ist
+warte 1
+wenn_nicht begleittier_knopf: fertig            # keine Kiste mehr da -> fertig
+tippe begleittier_knopf                         # „Wähle Begleittier aus“
+tippe start_knopf                               # Start
+warte 3

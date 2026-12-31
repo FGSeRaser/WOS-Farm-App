@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.WosFarm" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/eis_dunkel</item>
+        <item name="android:statusBarColor">@color/eis_dunkel</item>
+        <item name="android:navigationBarColor">@color/eis_dunkel</item>
+    </style>
+    <color name="eis_dunkel">#FF0E1720</color>
+    <color name="eis_blau">#FF66C0F4</color>
+</resources>

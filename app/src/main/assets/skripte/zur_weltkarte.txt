@@ -1,0 +1,7 @@
+# Bringt das Spiel auf die Weltkarte – wird vor jeder Rally und nach Fehlern aufgerufen.
+# von FGSeRaser – github.com/FGSeRaser
+
+wenn beenden_dialog: tippe beenden_nein     # aus Versehen „Spiel beenden?“ -> nein
+tippe? schliessen_x                         # ein offenes Fenster schließen
+wenn weltkarte_knopf: tippe weltkarte_knopf # in der Stadt -> auf die Weltkarte
+warte 1

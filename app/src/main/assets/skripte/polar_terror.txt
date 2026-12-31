@@ -1,0 +1,21 @@
+# Polar Terror – startet EINE Rally. Der Bot macht das so oft, bis eine Runde voll ist (Standard 5),
+# dann wartet er zufällig 5–10 Minuten und fängt von vorne an.
+# von FGSeRaser – github.com/FGSeRaser
+
+rufe zur_weltkarte
+tippe lupe                          # Suche öffnen
+tippe? polar_reiter                 # Polar Terror auswählen (Stufe merkt sich das Spiel)
+tippe suchen_knopf                  # suchen – die Karte springt zum Polar Terror
+warte 2
+mitte                               # den Polar Terror in der Mitte antippen
+wenn schon_belegt: abbrechen        # da läuft schon jemand drauf -> nächster Versuch
+tippe rally_knopf                   # Rally
+wenn schon_belegt: abbrechen
+wenn keine_ausdauer: pause 30       # Ausdauer leer -> 30 Min. warten
+tippe? rally_zeit                   # Rally-Zeit wählen (falls aufgenommen)
+tippe? rally_bestaetigen
+wenn keine_marschplaetze: pause 5   # alle Märsche unterwegs -> 5 Min. warten
+tippe marsch_knopf                  # losschicken
+warte 1
+wenn keine_ausdauer: pause 30
+fertig

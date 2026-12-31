@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WOS Farm</string>
+    <string name="service_name">WOS Farm Bot</string>
+    <string name="service_description">WOS Farm (by FGSeRaser) taps and swipes in Whiteout Survival for you and reads the screen to find buttons. It only acts while you start a bot job or a recording in the app. Nothing is sent anywhere.</string>
+</resources>

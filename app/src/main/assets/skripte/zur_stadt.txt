@@ -1,0 +1,7 @@
+# Bringt das Spiel in die Stadt (Gegenstück zu zur_weltkarte).
+# von FGSeRaser – github.com/FGSeRaser
+
+wenn beenden_dialog: tippe beenden_nein     # aus Versehen „Spiel beenden?“ -> nein
+tippe? schliessen_x                         # ein offenes Fenster schließen
+wenn stadt_knopf: tippe stadt_knopf         # auf der Weltkarte -> in die Stadt
+warte 2

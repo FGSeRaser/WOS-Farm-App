@@ -1,0 +1,20 @@
+# Sammeln. Aufruf: rufe sammeln holz   ($1 = fleisch, holz, kohle oder eisen)
+# von FGSeRaser – github.com/FGSeRaser
+
+rufe zur_weltkarte
+tippe lupe                                  # Suche öffnen
+warte 1
+wenn_nicht $1: ziehe? polar_reiter -75 0    # Leiste nach links schieben, bis die Rohstoffe kommen
+wenn_nicht $1: ziehe? polar_reiter 75 0     # falls andersrum: in die andere Richtung
+tippe $1                                    # Rohstoff auswählen
+tippe suchen_knopf                          # Suche
+warte 2
+# Manchmal geht direkt die Truppen-Auswahl auf – dann braucht es „Sammeln“ nicht mehr.
+wenn_nicht einsetzen_knopf: wenn_nicht sammeln_knopf: mitte      # Feld antippen, falls nichts aufgeht
+wenn_nicht einsetzen_knopf: tippe? sammeln_knopf 4               # Sammeln (nur wenn noch nicht in der Auswahl)
+warte 1
+wenn keine_marschplaetze: pause 5           # alle Märsche unterwegs -> 5 Min. warten, dann nochmal
+tippe_knopf einsetzen_knopf blau rechts_unten 8   # „Einsetzen“ unten rechts (Bild oder blauer Knopf)
+warte 1
+wenn keine_marschplaetze: pause 5
+fertig

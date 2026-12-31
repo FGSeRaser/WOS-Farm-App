@@ -1,0 +1,21 @@
+# Daily 2: Geheimdienst
+# Stadt -> wieder auf die Weltkarte (dann ist die Karte bei deiner Stadt) -> Zeichen suchen
+# -> Alle ausführen -> 10 s -> Alles einfordern -> zurück
+# von FGSeRaser – github.com/FGSeRaser
+#
+# Tipp: In der App kannst du mit „zoom_raus“ rauszoomen (zwei Finger) – dann ändern sich aber die Bildgrößen.
+# Zoom am Handy einmal von Hand raus, das Spiel merkt sich das. Dann findet er das Zeichen schneller.
+#
+# „Alle ausführen“ hat wechselnde Zahlen (8) / 84 – darum: erst das Bild (nur der Text),
+# und wenn das nicht klappt, den breiten BLAUEN Knopf unten links antippen.
+
+rufe zur_stadt                                          # erst in die Stadt …
+suche_karte geheimdienst_zeichen 24                     # Karte im Kreis absuchen
+tippe geheimdienst_zeichen
+warte 3                                                 # Fenster aufgehen lassen
+tippe_knopf? alle_ausfuehren blau links_unten 8         # „Alle ausführen“ (blauer Knopf unten links)
+warte 10
+tippe_knopf? alles_einfordern gruen unten 8             # „Alles einfordern“ (grüner Knopf unten)
+warte 2
+tippe_eins? geheimdienst_zurueck zurueck_pfeil          # der hellere Pfeil oben links (oder der normale)
+fertig

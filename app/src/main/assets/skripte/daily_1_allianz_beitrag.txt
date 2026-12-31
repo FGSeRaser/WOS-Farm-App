@@ -1,0 +1,14 @@
+# Daily 1: Allianz -> Technologie -> „Lang lebe unsere Allianz“ -> 25x Beitragen -> X -> 2x zurück
+# von FGSeRaser – github.com/FGSeRaser
+
+tippe allianz_knopf                 # unten in der Leiste: Allianz
+tippe technologie_knopf             # Technologie
+tippe lang_lebe_allianz             # „Lang lebe unsere Allianz“
+tippe_oft beitragen_knopf 25        # 25x Beitragen
+# Lieber 10 Sekunden gedrückt halten? Dann die Zeile oben mit # ausschalten und hier das # weg:
+# halte beitragen_knopf 10
+warte 1
+tippe? fenster_x                    # Beitragen-Fenster mit dem blauen X schließen
+tippe? zurueck_pfeil                # 1x zurück (Pfeil oben links)
+tippe? zurueck_pfeil                # 2x zurück
+fertig                              # Beitragen ist erledigt -> nie nochmal von vorne

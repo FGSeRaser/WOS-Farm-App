@@ -1,0 +1,18 @@
+# Daily 3: Stadt -> weit nach links -> Schatzkarte -> Abenteuer -> 3 Kisten mit Begleittier starten -> 2x zurück
+# von FGSeRaser – github.com/FGSeRaser
+#
+# Er wischt die Stadt nach links, bis er die Schatzkarte ODER das Bestiengehege sieht.
+# Ist nur das Gehege zu sehen, sucht er die Karte noch kurz in der Nähe.
+
+rufe zur_stadt
+wische_bis abenteuer_karte|bestiengehege 15 50 85 50 8   # Finger von links nach rechts = Stadt nach links
+wenn_nicht abenteuer_karte: wische 30 50 60 50           # Gehege gesehen, Karte noch nicht -> ein Stück weiter
+wenn_nicht abenteuer_karte: wische 50 40 50 60           # … etwas nach oben schauen
+wenn_nicht abenteuer_karte: wische 50 70 50 40           # … etwas nach unten schauen
+tippe abenteuer_karte
+tippe abenteuer_knopf
+warte 1
+wiederhole 3: rufe abenteuer_kiste          # die 3 Kisten (gold, lila oder blau)
+tippe? zurueck_pfeil                        # 2x zurück
+tippe? zurueck_pfeil
+fertig

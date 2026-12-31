@@ -1,0 +1,4 @@
+# Daily 4: fleisch sammeln (Ablauf steht in sammeln.txt)
+# von FGSeRaser – github.com/FGSeRaser
+
+rufe sammeln fleisch

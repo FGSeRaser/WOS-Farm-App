@@ -1,0 +1,14 @@
+# Heilen: auf der WELTKARTE das kleine Heilen-Zeichen antippen -> „Heilen“ -> Allianz-Hilfe -> weiter
+# Der Bot ruft das zwischen den Rallys auf (Einstellungen: „Automatisch heilen“).
+# von FGSeRaser – github.com/FGSeRaser
+
+rufe zur_weltkarte
+warte 1
+wenn_nicht heilen_symbol: fertig            # kein Heilen-Zeichen auf der Karte -> nichts zu heilen
+tippe heilen_symbol                         # das kleine Heilen-Zeichen auf der Weltkarte
+warte 1
+tippe heilen_knopf                          # „Heilen“
+warte 1
+tippe? hilfe_knopf                          # Allianz-Hilfe anfordern (falls der Knopf kommt)
+tippe? schliessen_x
+fertig
