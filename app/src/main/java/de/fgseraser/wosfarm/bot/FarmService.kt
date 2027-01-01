@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.view.Display
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityWindowInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -28,7 +29,14 @@ class FarmService : AccessibilityService() {
         @Volatile var instanz: FarmService? = null
             private set
         val aktiv = MutableStateFlow(false)
+        /** Welche App gerade vorne ist ("" = noch unbekannt). */
         val vordergrund = MutableStateFlow("")
+
+        /** Whiteout Survival (auch andere Varianten des Herstellers). */
+        fun istSpiel(paket: String) = paket == de.fgseraser.wosfarm.App.SPIEL_PAKET || paket.startsWith("com.gof.")
+
+        /** Ist das Spiel vorne? Unbekannt zählt als ja (dann blockieren wir nichts). */
+        fun spielVorne(): Boolean = vordergrund.value.let { it.isEmpty() || istSpiel(it) }
     }
 
     private val ausfuehrer = Executors.newSingleThreadExecutor()
@@ -38,29 +46,50 @@ class FarmService : AccessibilityService() {
     val breite: Int get() = (getSystemService(WINDOW_SERVICE) as WindowManager).maximumWindowMetrics.bounds.width()
     val hoehe: Int get() = (getSystemService(WINDOW_SERVICE) as WindowManager).maximumWindowMetrics.bounds.height()
 
+    /** Alle 1,5 s nachsehen, welche App wirklich vorne ist – Ereignisse allein gehen manchmal verloren. */
+    private val pruefer = object : Runnable {
+        override fun run() { pruefeVorne(); haupt.postDelayed(this, 1500) }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instanz = this
         aktiv.value = true
         Blase.zeige(this)
+        haupt.removeCallbacks(pruefer)
+        haupt.post(pruefer)
+    }
+
+    /**
+     * Die App im obersten normalen Fenster. Überlagerungen (unsere Blase, Google-Play-Spiele-Banner,
+     * Game-Booster, Tastatur, Benachrichtigungen) sind keine App-Fenster und zählen nicht.
+     */
+    fun vorneApp(): String? = try {
+        val apps = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+        val w = apps.firstOrNull { it.isFocused } ?: apps.firstOrNull { it.isActive } ?: apps.firstOrNull()
+        w?.root?.packageName?.toString()
+    } catch (_: Exception) { null }
+
+    private fun pruefeVorne() {
+        val p = vorneApp() ?: return
+        if (p != vordergrund.value) {
+            vordergrund.value = p
+            Blase.vordergrundGeaendert(p)
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            val paket = event.packageName?.toString() ?: return
-            val klasse = event.className?.toString() ?: ""
-            // Tastatur und Benachrichtigungsleiste ändern nichts (Tastatur kommt z. B. beim Chatten im Spiel)
-            if (paket.contains("inputmethod") || paket.contains("keyboard") || paket.startsWith("com.android.systemui")) return
-            // Unsere eigenen Fenster über dem Spiel zählen nicht, nur die App selbst
-            if (paket == packageName && !klasse.contains("MainActivity")) return
-            vordergrund.value = paket
-            Blase.vordergrundGeaendert(paket)
-        }
+        val typ = event?.eventType ?: return
+        if (typ != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && typ != AccessibilityEvent.TYPE_WINDOWS_CHANGED) return
+        // Fensterliste ist oft erst einen Moment später aktuell
+        haupt.removeCallbacks(pruefer)
+        haupt.postDelayed(pruefer, 250)
     }
 
     override fun onInterrupt() {}
 
     override fun onDestroy() {
+        haupt.removeCallbacks(pruefer)
         Bot.stoppe()
         Aufnahme.abbrechen()
         Blase.weg()

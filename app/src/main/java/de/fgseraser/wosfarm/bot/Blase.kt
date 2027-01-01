@@ -57,7 +57,7 @@ object Blase {
     /** Vom Dienst: welche App ist vorne? Die Blase zeigt sich nur im Spiel. */
     fun vordergrundGeaendert(paket: String) {
         haupt.post {
-            val spiel = paket == de.fgseraser.wosfarm.App.SPIEL_PAKET
+            val spiel = FarmService.istSpiel(paket)
             if (spiel && !imSpiel) manuellZu = false   // neu ins Spiel gewechselt -> Blase wieder da
             imSpiel = spiel
             sichtbarkeit()
@@ -142,6 +142,15 @@ object Blase {
     }
 
     fun verstecke(ja: Boolean) { haupt.post { versteckt = ja; sichtbarkeit() } }
+
+    /** Mit ✕ versteckt oder verschwunden -> wieder zeigen (kommt, sobald das Spiel vorne ist). */
+    fun zurueckholen() {
+        haupt.post {
+            manuellZu = false; versteckt = false
+            val d = FarmService.instanz
+            if (leiste == null && d != null) zeige(d) else sichtbarkeit()
+        }
+    }
 
     fun aktualisiere() {
         haupt.post {

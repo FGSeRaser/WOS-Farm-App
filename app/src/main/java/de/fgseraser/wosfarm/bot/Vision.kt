@@ -92,6 +92,26 @@ object Vision {
         return if (t.score >= (schwelle ?: grenze(name))) t else null
     }
 
+    /**
+     * Sucht ein Bild nur in der Nähe einer Stelle (für Aufnahme-Schritte): schneller und kein Verwechseln
+     * mit gleich aussehenden Knöpfen woanders auf dem Bildschirm. Gibt (Treffer oder null, bester Wert) zurück.
+     */
+    fun findeNahe(schirm: Bildschirm, name: String, cx: Int, cy: Int, radiusX: Int, radiusY: Int, schwelle: Double): Pair<Treffer?, Double> {
+        val v = lade(name) ?: return null to 0.0
+        val g = schirm.grau
+        val x1 = (cx - radiusX - v.cols() / 2).coerceIn(0, maxOf(0, g.cols() - 1))
+        val y1 = (cy - radiusY - v.rows() / 2).coerceIn(0, maxOf(0, g.rows() - 1))
+        val x2 = (cx + radiusX + v.cols() / 2).coerceIn(x1 + 1, g.cols())
+        val y2 = (cy + radiusY + v.rows() / 2).coerceIn(y1 + 1, g.rows())
+        if (x2 - x1 < v.cols() || y2 - y1 < v.rows()) return null to 0.0
+        val teil = g.submat(y1, y2, x1, x2)
+        val t = match(teil, v)
+        teil.release()
+        if (t == null) return null to 0.0
+        val echt = t.copy(x = t.x + x1, y = t.y + y1)
+        return (if (t.score >= schwelle) echt else null) to t.score
+    }
+
     /** Probiert verschiedene Größen; passt eine, wird sie gemerkt. Gibt (Faktor, Treffer) zurück. */
     fun kalibriere(schirm: Bildschirm, name: String): Pair<Double, Treffer>? {
         val g = grenze(name)

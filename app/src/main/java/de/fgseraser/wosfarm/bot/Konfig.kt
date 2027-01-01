@@ -8,6 +8,9 @@ object Konfig {
         "treffer_schwelle" to 0.85,     // wie genau ein Bild passen muss (0..1)
         "warten_auf_bild" to 8.0,       // Sekunden, die "tippe" auf ein Bild wartet
         "klick_warten" to 5.0,          // Aufnahme-Schritte: so lange aufs Bild warten, dann feste Stelle
+        "klick_schwelle" to 0.72,       // Aufnahme-Schritte: so genau muss der Ausschnitt passen (in der Nähe der Stelle)
+        "nur_im_spiel" to true,         // nur tippen, wenn Whiteout Survival vorne ist (sonst warten)
+        "spiel_start_warten" to 60.0,   // so lange nach dem Öffnen aufs Spiel (Ladebildschirm) warten
         "polar_pro_runde" to 5,
         "polar_pause_min" to 5.0,
         "polar_pause_max" to 10.0,

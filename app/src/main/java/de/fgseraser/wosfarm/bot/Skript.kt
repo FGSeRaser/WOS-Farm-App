@@ -110,6 +110,44 @@ class Skript(private val dienst: FarmService, private val log: (String) -> Unit,
 
     private fun tippe(t: Treffer) { dienst.tippe(t.x.toFloat(), t.y.toFloat()); schlafe(0.8) }
 
+    /**
+     * Sicherheit: nur tippen, wenn Whiteout Survival vorne ist. Sonst warten (z. B. Anruf, andere App,
+     * unsere eigene App) – so landet nie ein Tipp woanders. Nach 15 Minuten wird abgebrochen.
+     */
+    fun warteAufSpiel() {
+        if (!Konfig.schalter("nur_im_spiel") || FarmService.spielVorne()) return
+        log("⏸ " + tr("Whiteout Survival ist nicht vorne – ich warte, bis das Spiel wieder offen ist …", "Whiteout Survival is not in front – waiting until the game is open again …"))
+        Bot.setStatus("⏸ " + tr("Warte aufs Spiel …", "Waiting for the game …"))
+        val ende = System.currentTimeMillis() + 15 * 60_000L
+        while (!FarmService.spielVorne()) {
+            if (System.currentTimeMillis() > ende) throw BotFehler(tr("Spiel war 15 Minuten nicht vorne – gestoppt.", "Game was not in front for 15 minutes – stopped."))
+            schlafe(1.0, zufall = false)
+        }
+        log("▶ " + tr("Spiel ist wieder vorne – weiter", "Game is back – continuing"))
+        schlafe(2.5, zufall = false)
+    }
+
+    /** Aufnahme-Schritt: Ausschnitt in der Nähe der aufgenommenen Stelle suchen, bis [sekunden] um sind. */
+    private fun sucheNahe(name: String, x: Float, y: Float, sekunden: Double): Treffer? {
+        val ende = System.nanoTime() + (sekunden * 1e9).toLong()
+        val schwelle = Konfig.zahl("klick_schwelle")
+        var bester = 0.0
+        while (true) {
+            val s = screen()
+            // Prozent-Stelle in Pixel des Screenshots umrechnen (falls der Screenshot anders groß ist)
+            val cx = (x * s.breite / breite).toInt(); val cy = (y * s.hoehe / hoehe).toInt()
+            val (t, wert) = Vision.findeNahe(s, name, cx, cy, (s.breite * 0.18).toInt(), (s.hoehe * 0.12).toInt(), schwelle)
+            if (wert > bester) bester = wert
+            if (t != null) return t.copy(x = (t.x * breite / s.breite), y = (t.y * hoehe / s.hoehe))
+            if (System.nanoTime() >= ende) {
+                log("📍 " + tr("'$name' nicht erkannt (bester Wert ${"%.2f".format(bester)}) – tippe an der aufgenommenen Stelle",
+                    "'$name' not recognized (best ${"%.2f".format(bester)}) – tapping the recorded spot"))
+                return null
+            }
+            schlafe(0.5, zufall = false)
+        }
+    }
+
     // ---------- Ausführen ----------
 
     fun lade(name: String, werte: List<String> = emptyList()): List<Pair<Int, String>> {
@@ -143,6 +181,8 @@ class Skript(private val dienst: FarmService, private val log: (String) -> Unit,
         val args = teile.drop(1)
         val optional = cmd.endsWith("?")
         val warten = if (optional) 1.5 else Konfig.zahl("warten_auf_bild")
+        // alles außer Warten/Log/Ende braucht das Spiel vorne
+        if (cmd !in setOf("warte", "log", "fertig", "abbrechen", "stopp", "pause", "rufe")) warteAufSpiel()
 
         when (cmd) {
             "wenn", "wenn_nicht" -> {
@@ -180,10 +220,14 @@ class Skript(private val dienst: FarmService, private val log: (String) -> Unit,
                 // klick bild x% y% [halten-sek] – Bild suchen, sonst an der aufgenommenen Stelle
                 val name = args.getOrNull(0) ?: return null
                 val halten = args.getOrNull(3)?.toDoubleOrNull() ?: 0.0
-                val t = suche(name, Konfig.zahl("klick_warten"), pflicht = false)
+                val stelle = if (args.size >= 3) prozent(args[1], args[2]) else null
+                val t = when {
+                    !Vision.vorhanden(name) -> null
+                    stelle != null -> sucheNahe(name, stelle.first, stelle.second, Konfig.zahl("klick_warten"))
+                    else -> suche(name, Konfig.zahl("klick_warten"), pflicht = false)
+                }
                 val (x, y) = if (t != null) t.x.toFloat() to t.y.toFloat()
-                else if (args.size >= 3) { log("📍 " + tr("'$name' nicht gesehen – tippe an der aufgenommenen Stelle", "'$name' not seen – tapping the recorded spot")); prozent(args[1], args[2]) }
-                else { grund = tr("'$name' nicht gefunden", "'$name' not found"); return Ergebnis.FEHLER }
+                else stelle ?: run { grund = tr("'$name' nicht gefunden", "'$name' not found"); return Ergebnis.FEHLER }
                 if (halten > 0) dienst.halte(x, y, (halten * 1000).toLong()) else dienst.tippe(x, y)
                 schlafe(0.8)
                 return null

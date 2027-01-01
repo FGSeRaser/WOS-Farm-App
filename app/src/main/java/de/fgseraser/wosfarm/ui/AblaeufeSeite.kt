@@ -53,6 +53,7 @@ fun AblaeufeSeite() {
     var neu by remember { mutableIntStateOf(0) }
     var neueAufnahme by remember { mutableStateOf(false) }
     var loeschen by remember { mutableStateOf<String?>(null) }
+    var alsDaily by remember { mutableStateOf<String?>(null) }
     var hilfe by remember { mutableStateOf(false) }
     val nimmtAuf by Aufnahme.laeuft.collectAsState()
     val schritte by Aufnahme.schritte.collectAsState()
@@ -100,6 +101,8 @@ fun AblaeufeSeite() {
                         val f = Bot.starte(Auftrag.EinSkript(name))
                         if (f != null) Toast.makeText(ctx, f, Toast.LENGTH_LONG).show() else spielStarten(ctx)
                     }) { Text("▶", fontSize = 20.sp) }
+                    if (!name.startsWith("daily_") && name !in setOf("polar_terror", "heilen", "zur_stadt", "zur_weltkarte", "sammeln", "abenteuer_kiste"))
+                        TextButton(onClick = { alsDaily = name }) { Text("📋", fontSize = 18.sp) }
                     TextButton(onClick = { bearbeite = name }) { Text("✏️", fontSize = 18.sp) }
                     TextButton(onClick = { loeschen = name }) { Text("🗑", fontSize = 18.sp) }
                 }
@@ -130,6 +133,31 @@ fun AblaeufeSeite() {
                 }) { Text(tr("Los", "Go")) }
             },
             dismissButton = { TextButton(onClick = { neueAufnahme = false }) { Text(tr("Abbrechen", "Cancel")) } }
+        )
+    }
+
+    alsDaily?.let { alt ->
+        var titel by remember(alt) { mutableStateOf(alt.removePrefix("aufnahme_")) }
+        AlertDialog(
+            onDismissRequest = { alsDaily = null },
+            title = { Text("📋 " + tr("Als Daily übernehmen", "Use as daily")) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(titel, { titel = it }, label = { Text(tr("Name (z. B. truhe)", "Name (e.g. chest)")) }, singleLine = true)
+                    Klein(tr("Läuft danach bei „📋 Dailys“ und „▶ Alles“ mit – als letztes in der Reihe.",
+                        "Then runs with '📋 Dailies' and '▶ Everything' – last in line."))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val nr = (Ablage.skriptNamen().mapNotNull { Regex("^daily_(\\d+)_").find(it)?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0) + 1
+                    val neuName = "daily_${nr}_" + Aufnahme.sauber(titel.ifBlank { alt })
+                    if (Ablage.skriptDatei(alt).renameTo(Ablage.skriptDatei(neuName)))
+                        Toast.makeText(ctx, "✅ $neuName", Toast.LENGTH_SHORT).show()
+                    alsDaily = null; neu++
+                }) { Text(tr("Übernehmen", "Apply")) }
+            },
+            dismissButton = { TextButton(onClick = { alsDaily = null }) { Text(tr("Abbrechen", "Cancel")) } }
         )
     }
 

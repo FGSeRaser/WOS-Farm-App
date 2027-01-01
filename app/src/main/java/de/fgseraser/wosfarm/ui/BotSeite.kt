@@ -3,6 +3,7 @@ package de.fgseraser.wosfarm.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -16,8 +17,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -27,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import de.fgseraser.wosfarm.App
 import de.fgseraser.wosfarm.bot.Ablage
 import de.fgseraser.wosfarm.bot.Auftrag
+import de.fgseraser.wosfarm.bot.Blase
 import de.fgseraser.wosfarm.bot.Bot
 import de.fgseraser.wosfarm.bot.FarmService
 import de.fgseraser.wosfarm.tr
@@ -46,6 +52,10 @@ fun BotSeite() {
     val log by Bot.log.collectAsState()
     val zaehler by Bot.zaehler.collectAsState()
     val fehlend = remember(laeuft) { Ablage.fehlendeBilder() }
+    val vorne by FarmService.vordergrund.collectAsState()
+    val strom = remember { ctx.getSystemService(PowerManager::class.java) }
+    var akkuFrei by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { while (true) { akkuFrei = strom?.isIgnoringBatteryOptimizations(ctx.packageName) ?: true; delay(2000) } }
 
     fun start(a: Auftrag) {
         val fehler = Bot.starte(a)
@@ -68,6 +78,42 @@ fun BotSeite() {
                         ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
                 }
+            }
+        }
+
+        if (aktiv && !akkuFrei) item {
+            Karte(akzent = Farbe.Feuer) {
+                Titel(tr("Akku-Optimierung ausschalten", "Turn off battery optimization"), "🔋")
+                Klein(tr("Sonst beendet Android die Bedienungshilfe nach einer Weile – dann ist die Blase weg und der Bot hört mitten in den Dailys auf.",
+                    "Otherwise Android kills the accessibility service after a while – the bubble disappears and the bot stops in the middle of the dailies."))
+                GrosserKnopf("🔋 " + tr("Erlauben", "Allow"), Modifier.fillMaxWidth()) {
+                    try {
+                        ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (_: Exception) {
+                        ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                }
+            }
+        }
+
+        if (aktiv) item {
+            Karte {
+                Titel(tr("Blase & Spiel", "Bubble & game"), "🫧")
+                Klein("👁 " + when {
+                    vorne.isEmpty() -> tr("Noch unbekannt, welche App vorne ist …", "Not known yet which app is in front …")
+                    FarmService.istSpiel(vorne) -> tr("Whiteout Survival ist vorne ✓", "Whiteout Survival is in front ✓")
+                    else -> tr("Vorne ist gerade: $vorne", "In front right now: $vorne")
+                }, Farbe.Text)
+                Klein(tr("Die Blase erscheint nur, wenn das Spiel vorne ist. Der Bot tippt auch nur dann – sonst wartet er.",
+                    "The bubble only shows while the game is in front. The bot only taps then – otherwise it waits."))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlacherKnopf("🫧 " + tr("Blase zurückholen", "Bring bubble back"), Modifier.weight(1f)) { Blase.zurueckholen(); spielStarten(ctx) }
+                    FlacherKnopf(tr("Bedienungshilfe", "Accessibility"), Modifier.weight(1f)) {
+                        ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                }
+                Klein(tr("Immer noch keine Blase? Bedienungshilfe „WOS Farm Bot“ einmal aus- und wieder einschalten (nach Updates manchmal nötig).",
+                    "Still no bubble? Turn the 'WOS Farm Bot' accessibility service off and on once (sometimes needed after updates)."))
             }
         }
 

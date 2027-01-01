@@ -49,13 +49,20 @@ object Aufnahme {
     /** Startet die Aufnahme nach [verzoegerung] ms (Zeit, um ins Spiel zu wechseln). */
     fun starte(d: FarmService, skriptName: String, verzoegerung: Long = 0) {
         if (laeuft.value) return
-        haupt.postDelayed({ los(d, sauber(skriptName)) }, verzoegerung)
+        haupt.postDelayed({ losWennSpiel(d, sauber(skriptName), 0) }, verzoegerung)
+    }
+
+    /** Erst loslegen, wenn Whiteout Survival wirklich vorne ist (Ladebildschirm kann dauern). */
+    private fun losWennSpiel(d: FarmService, n: String, versuch: Int) {
+        if (FarmService.spielVorne() || versuch >= 120) los(d, n)
+        else haupt.postDelayed({ losWennSpiel(d, n, versuch + 1) }, 500)
     }
 
     private fun los(d: FarmService, n: String) {
         if (laeuft.value) return
         dienst = d; name = n
         zeilen.clear(); bildNr = 0; letzteZeit = 0L; schritte.value = 0
+        schlange.clear(); arbeitet = false
         zeilen += "# ${tr("Aufnahme", "Recording")} '$n' – ${SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.US).format(Date())}"
         zeilen += "# WOS Farm App – von FGSeRaser (github.com/FGSeRaser)"
         zeilen += "# klick bild x% y% = ${tr("Bild suchen und tippen, sonst an der Stelle tippen", "find picture and tap, else tap the spot")}"
@@ -80,6 +87,11 @@ object Aufnahme {
     /** Beenden und speichern. Gibt den Skriptnamen zurück. */
     fun beende(): String? {
         if (!laeuft.value) return null
+        if (arbeitet || schlange.isNotEmpty()) {
+            // noch Berührungen unterwegs -> gleich nochmal
+            haupt.postDelayed({ beende() }, 300)
+            return name
+        }
         zeilen += "fertig"
         Ablage.skriptDatei(name).writeText(zeilen.joinToString("\n") + "\n")
         Bot.log("💾 ${tr("Aufnahme gespeichert", "Recording saved")}: $name.txt (${schritte.value} ${tr("Schritte", "steps")})")
@@ -92,6 +104,7 @@ object Aufnahme {
     private fun weg() {
         ansicht?.let { v -> try { (v.context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(v) } catch (_: Exception) {} }
         ansicht = null; params = null
+        schlange.clear(); arbeitet = false
         laeuft.value = false
         Blase.verstecke(false)
     }
@@ -114,6 +127,7 @@ object Aufnahme {
 
     private fun zurueckDruecken() {
         val d = dienst ?: return
+        if (arbeitet || schlange.isNotEmpty()) { haupt.postDelayed({ zurueckDruecken() }, 250); return }
         warteZeile(SystemClock.uptimeMillis())
         zeilen += "zurueck"
         schritte.value = schritte.value + 1
@@ -146,7 +160,7 @@ object Aufnahme {
             bildNr++
             val bildName = "rec_${name}_$bildNr".take(60)
             if (bild != null) {
-                val g = (minOf(bild.width, bild.height) * 0.11f).roundToInt()
+                val g = (minOf(bild.width, bild.height) * 0.14f).roundToInt()
                 val sx = bild.width.toFloat() / w; val sy = bild.height.toFloat() / h
                 val cx = (x0 * sx).roundToInt(); val cy = (y0 * sy).roundToInt()
                 Vision.speichere(bild, bildName, Rect(cx - g / 2, cy - g / 2, cx + g / 2, cy + g / 2))
@@ -159,18 +173,49 @@ object Aufnahme {
         bild?.recycle()   // der große Screenshot wird nicht mehr gebraucht
         schritte.value = schritte.value + 1
         Bot.log("⏺ ${tr("Schritt", "Step")} ${schritte.value}: ${zeilen.last()}")
-        // Erst warten, bis die Schicht wirklich durchlässig ist – sonst landet der Tipp auf ihr statt im Spiel
+        // Schicht kurz durchlässig machen, warten bis das wirklich gilt, dann den Tipp ans Spiel geben
         val geste = GestureDescription.Builder().addStroke(stroke).build()
+        beruehrbar(false)
+        ansicht?.gibWeiter(true)
         haupt.postDelayed({
             d.gesteAsync(geste) {
-                haupt.postDelayed({
-                    letzteZeit = SystemClock.uptimeMillis()
-                    beruehrbar(true)
-                    ansicht?.frei()
-                }, 200)
+                beruehrbar(true)
+                ansicht?.gibWeiter(false)
+                letzteZeit = SystemClock.uptimeMillis()
+                // nächste Berührung aus der Warteschlange (kurz warten, damit das Spiel reagieren kann)
+                haupt.postDelayed({ arbeitet = false; naechste() }, 120)
             }
-        }, 160)
+        }, 120)
     }
+
+    // ---------- Warteschlange: keine Berührung geht verloren, auch wenn du schnell tippst ----------
+
+    private class Beruehrung(val punkte: List<Pair<Float, Float>>, val start: Long, val ende: Long)
+    private val schlange = ArrayDeque<Beruehrung>()
+    private var arbeitet = false
+
+    private fun merke(b: Beruehrung) {
+        schlange.addLast(b)
+        ansicht?.invalidate()
+        naechste()
+    }
+
+    /** Nächste Berührung: Screenshot (so wie das Spiel JETZT aussieht), dann speichern und weitergeben. */
+    private fun naechste() {
+        if (arbeitet || !laeuft.value) return
+        val b = schlange.removeFirstOrNull() ?: return
+        val d = dienst ?: return
+        arbeitet = true
+        var erledigt = false
+        val weiter: (Bitmap?) -> Unit = { bmp ->
+            if (!erledigt) { erledigt = true; geste(b.punkte, b.start, b.ende, bmp) } else bmp?.recycle()
+        }
+        d.screenshotAsync { bmp -> weiter(bmp) }
+        // Kommt der Screenshot nicht: ohne Bild weiter (dann nur feste Stelle)
+        haupt.postDelayed({ weiter(null) }, 1200)
+    }
+
+    val wartend: Int get() = schlange.size + if (arbeitet) 1 else 0
 
     /** Die Schicht über dem Spiel. Oben in der Mitte: kleine Leiste mit ↩ und ⏹. */
     @SuppressLint("ViewConstructor")
@@ -179,51 +224,41 @@ object Aufnahme {
         private val knopfZurueck = RectF()
         private val knopfStopp = RectF()
         private val stift = Paint(Paint.ANTI_ALIAS_FLAG)
-        private var beschaeftigt = false
         private val punkte = ArrayList<Pair<Float, Float>>()
         private var start = 0L
         private var inLeiste = false
-        // Screenshot vor der Berührung
-        private var bild: Bitmap? = null
-        private var bildKommt = false
-        private var nachBild: ((Bitmap?) -> Unit)? = null
+        private var weitergeben = false
 
-        fun frei() { beschaeftigt = false; invalidate() }
+        fun gibWeiter(ja: Boolean) { weitergeben = ja; invalidate() }
 
         override fun onDraw(c: Canvas) {
             val w = width.toFloat()
-            val lb = minOf(w * 0.56f, 640f); val lh = 92f
+            val lb = minOf(w * 0.62f, 700f); val lh = 92f
             leiste.set((w - lb) / 2, 40f, (w + lb) / 2, 40f + lh)
             stift.color = Color.argb(215, 20, 28, 38)
             c.drawRoundRect(leiste, lh / 2, lh / 2, stift)
-            stift.color = Color.rgb(255, 70, 70)
+            // Ampel: rot = nimmt auf, gelb = gibt gerade einen Tipp ans Spiel weiter
+            stift.color = if (weitergeben || wartend > 0) Color.rgb(255, 196, 0) else Color.rgb(255, 70, 70)
             c.drawCircle(leiste.left + 48f, leiste.centerY(), 15f, stift)
             stift.color = Color.WHITE; stift.textSize = 38f
-            c.drawText("${schritte.value}", leiste.left + 80f, leiste.centerY() + 13f, stift)
+            val text = "${schritte.value}" + if (wartend > 1) "  ⏳${wartend - 1}" else ""
+            c.drawText(text, leiste.left + 80f, leiste.centerY() + 13f, stift)
             val k = 76f
             knopfZurueck.set(leiste.right - 2 * k - 24f, leiste.top + 8f, leiste.right - k - 24f, leiste.bottom - 8f)
             knopfStopp.set(leiste.right - k - 12f, leiste.top + 8f, leiste.right - 12f, leiste.bottom - 8f)
             stift.textSize = 46f
             c.drawText("↩", knopfZurueck.centerX() - 16f, knopfZurueck.centerY() + 16f, stift)
             c.drawText("⏹", knopfStopp.centerX() - 20f, knopfStopp.centerY() + 16f, stift)
-            if (beschaeftigt) { stift.color = Color.argb(160, 255, 200, 60); c.drawCircle(leiste.left + 48f, leiste.centerY(), 7f, stift) }
         }
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(e: MotionEvent): Boolean {
-            if (beschaeftigt) return true
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     inLeiste = leiste.contains(e.x, e.y)
                     if (inLeiste) return true
                     punkte.clear(); punkte += e.rawX to e.rawY
                     start = SystemClock.uptimeMillis()
-                    bild?.let { if (!it.isRecycled) it.recycle() }
-                    bild = null; bildKommt = true; nachBild = null
-                    d.screenshotAsync { b ->
-                        bild = b; bildKommt = false
-                        nachBild?.let { f -> nachBild = null; f(b) }
-                    }
                 }
                 MotionEvent.ACTION_MOVE -> if (!inLeiste) punkte += e.rawX to e.rawY
                 MotionEvent.ACTION_UP -> {
@@ -235,18 +270,8 @@ object Aufnahme {
                         invalidate(); return true
                     }
                     punkte += e.rawX to e.rawY
-                    val ende = SystemClock.uptimeMillis()
-                    val kopie = ArrayList(punkte)
-                    beschaeftigt = true
-                    beruehrbar(false)
+                    merke(Beruehrung(ArrayList(punkte), start, SystemClock.uptimeMillis()))
                     invalidate()
-                    val weiter: (Bitmap?) -> Unit = { b -> geste(kopie, start, ende, b) }
-                    if (!bildKommt) weiter(bild)
-                    else {
-                        nachBild = weiter
-                        // Kommt der Screenshot nicht rechtzeitig: ohne Bild weiter (dann nur feste Stelle)
-                        postDelayed({ nachBild?.let { f -> nachBild = null; f(null) } }, 900)
-                    }
                 }
                 MotionEvent.ACTION_CANCEL -> punkte.clear()
             }

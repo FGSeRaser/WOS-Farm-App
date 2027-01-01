@@ -17,7 +17,7 @@ android {
         minSdk = 30          // Android 11: Screenshots über die Bedienungshilfe
         targetSdk = 35
         versionCode = (System.getenv("BUILD_NUMBER") ?: "1").toInt()
-        versionName = "1.0.1"
+        versionName = "1.1.0"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 

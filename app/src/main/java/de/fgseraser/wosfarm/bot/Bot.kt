@@ -57,6 +57,7 @@ object Bot {
         faden = Thread({
             val s = Skript(dienst, ::log, stop)
             try {
+                spielBereit(s)
                 when (auftrag) {
                     Auftrag.Alles -> alles(s)
                     Auftrag.Polar -> polarSchleife(s)
@@ -88,6 +89,7 @@ object Bot {
     // ---------- Hilfen ----------
 
     fun dailySkripte(): List<String> = Ablage.skriptNamen().filter { it.startsWith("daily_") }
+        .sortedWith(compareBy({ Regex("^daily_(\\d+)").find(it)?.groupValues?.get(1)?.toIntOrNull() ?: 999 }, { it }))
 
     fun dailyTitel(name: String): String {
         val teile = name.split("_", limit = 3)
@@ -101,6 +103,50 @@ object Bot {
         s.pauseMinuten = 0.0; s.anlass = ""
         repeat(2) { FarmService.instanz?.zurueck(); s.schlafe(0.7) }
         if (Ablage.skriptDatei("zur_weltkarte").exists()) s.starte("zur_weltkarte")
+    }
+
+    /**
+     * Vor dem Start: warten, bis Whiteout Survival vorne ist und fertig geladen hat
+     * (Stadt- oder Weltkarten-Knopf zu sehen). Stört ein Fenster (Angebot, Belohnung), wird es mit „Zurück“ geschlossen.
+     */
+    private fun spielBereit(s: Skript) {
+        if (!Konfig.schalter("nur_im_spiel")) return
+        val warSchonVorne = FarmService.vordergrund.value.isNotEmpty() && FarmService.spielVorne()
+        if (!FarmService.spielVorne()) {
+            setStatus("🎮 " + tr("Warte, bis Whiteout Survival offen ist …", "Waiting for Whiteout Survival to open …"))
+            val ende = System.currentTimeMillis() + 120_000L
+            while (!FarmService.spielVorne()) {
+                if (System.currentTimeMillis() > ende) throw BotFehler(tr("Whiteout Survival wurde nicht geöffnet – gestoppt.", "Whiteout Survival was not opened – stopped."))
+                s.schlafe(0.5, zufall = false)
+            }
+        }
+        val marker = listOf("weltkarte_knopf", "stadt_knopf").filter { Vision.vorhanden(it) }
+        if (marker.isEmpty()) { s.schlafe(if (warSchonVorne) 1.5 else 8.0, zufall = false); return }
+        setStatus("🎮 " + tr("Warte, bis das Spiel geladen ist …", "Waiting for the game to load …"))
+        val start = System.currentTimeMillis()
+        val ende = start + ((if (warSchonVorne) 20.0 else Konfig.zahl("spiel_start_warten")) * 1000).toLong()
+        var zurueck = 0
+        while (true) {
+            if (marker.any { s.suche(it, 0.0, pflicht = false) != null }) {
+                if (!warSchonVorne) log("🎮 " + tr("Spiel ist bereit", "Game is ready"))
+                return
+            }
+            if (System.currentTimeMillis() > ende) {
+                log("ℹ️ " + tr("Stadt-/Weltkarten-Knopf nicht gesehen – ich fange trotzdem an.", "City/world map button not seen – starting anyway."))
+                return
+            }
+            // Nach einer Weile: Angebots-/Belohnungsfenster mit Zurück wegklicken („Spiel beenden?“ -> Nein)
+            val wartet = System.currentTimeMillis() - start
+            if ((warSchonVorne || wartet > 20_000L) && zurueck < 4) {
+                if (Vision.vorhanden("beenden_dialog") && s.suche("beenden_dialog", 0.0, pflicht = false) != null) {
+                    s.befehl("tippe? beenden_nein", 0)
+                } else {
+                    zurueck++
+                    FarmService.instanz?.zurueck()
+                }
+            }
+            s.schlafe(2.0, zufall = false)
+        }
     }
 
     private var zuletztGeheilt = 0L
